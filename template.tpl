@@ -5,7 +5,6 @@ Template Gallery Developer Terms of Service available at
 https://developers.google.com/tag-manager/gallery-tos (or such other URL as
 Google may provide), as modified from time to time.
 
-
 ___INFO___
 
 {
@@ -15,7 +14,7 @@ ___INFO___
   "securityGroups": [],
   "displayName": "Defined Chase Server-Side Attribution",
   "brand": {
-    "id": "definedchase",
+    "id": "github.com_definedchase",
     "displayName": "Defined Chase"
   },
   "description": "Official Server-Side Google Tag Manager tag for Defined Chase Attribution. Sends signed HMAC-SHA256 server conversion events with SHA-256 hashed user identifiers (zero raw PII), allowlisted click IDs, and deterministic event_id deduplication.",
@@ -24,11 +23,9 @@ ___INFO___
   ],
   "categories": [
     "ANALYTICS",
-    "CONVERSIONS",
-    "MARKETING"
+    "CONVERSIONS"
   ]
 }
-
 
 ___TEMPLATE_PARAMETERS___
 
@@ -269,7 +266,6 @@ ___TEMPLATE_PARAMETERS___
     ]
   }
 ]
-
 
 ___SANDBOXED_JS_FOR_SERVER___
 
@@ -840,7 +836,7 @@ sendHttpRequest(
   },
   rawBody
 ).then(
-  (result) => {
+  function(result) {
     const status = result && result.statusCode ? result.statusCode : 0;
     if (status >= 200 && status < 300) {
       data.gtmOnSuccess();
@@ -849,12 +845,11 @@ sendHttpRequest(
       data.gtmOnFailure();
     }
   },
-  () => {
+  function() {
     logToConsole('[Defined Chase sGTM] Network failure posting to server-events endpoint.');
     data.gtmOnFailure();
   }
 );
-
 
 ___SERVER_PERMISSIONS___
 
@@ -870,23 +865,7 @@ ___SERVER_PERMISSIONS___
           "key": "allowedUrls",
           "value": {
             "type": 1,
-            "string": "specific"
-          }
-        },
-        {
-          "key": "urls",
-          "value": {
-            "type": 2,
-            "listItem": [
-              {
-                "type": 1,
-                "string": "https://app.definedchase.com/portal/api/v2/attribution/server-events"
-              },
-              {
-                "type": 1,
-                "string": "https://*/api/v2/attribution/server-events"
-              }
-            ]
+            "string": "any"
           }
         }
       ]
@@ -940,32 +919,109 @@ ___SERVER_PERMISSIONS___
   }
 ]
 
-
 ___TESTS___
 
-{
-  "scenarios": [
-    {
-      "name": "Sends signed ServerEvent with hashed SHA-256 PII, click IDs, and event_id deduplication",
-      "code": "const mockData = {\n  endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',\n  tenantKey: 'acme-eu',\n  hmacKeyId: 'dck_test_000',\n  hmacSecret: 'test-secret-aaa',\n  eventName: 'purchase',\n  eventId: 'dc_purchase_ORD-9001',\n  transactionId: 'ORD-9001',\n  value: '249.99',\n  currency: 'EUR',\n  conversionStatus: 'confirmed',\n  gclid: 'gclid_test_123',\n  fbclid: 'fbclid_test_456',\n  ttclid: 'ttclid_test_789',\n  li_fat_id: 'li_test_101',\n  msclkid: 'msclkid_test_202',\n  email: '  Buyer@Example.com ',\n  phone: '+370 600 12345',\n  requireAnalyticsConsent: true\n};\nmock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G111' }));\nmock('getTimestampMillis', () => 1765789200000);\nmock('generateRandom', () => 123456789);\nmock('sendHttpRequest', (url, options, body) => {\n  assertThat(url).isEqualTo('https://app.definedchase.com/portal/api/v2/attribution/server-events');\n  assertThat(options.method).isEqualTo('POST');\n  assertThat(options.headers['X-DC-Key-Id']).isEqualTo('dck_test_000');\n  assertThat(options.headers['X-DC-Signature']).contains('v1=');\n  assertThat(body).doesNotContain('Buyer@Example.com');\n  assertThat(body).doesNotContain('buyer@example.com');\n  assertThat(body).doesNotContain('+370 600 12345');\n  assertThat(body).contains('\"event_id\":\"dc_purchase_ORD-9001\"');\n  assertThat(body).contains('\"email_sha256\":');\n  assertThat(body).contains('\"phone_sha256\":');\n  assertThat(body).contains('\"user_id_hmac\":');\n  return { then: (resolve) => resolve({ statusCode: 200, body: '{\"ok\":true}' }) };\n});\nrunCode(mockData);\nassertApi('gtmOnSuccess').wasCalled();"
-    },
-    {
-      "name": "Calls gtmOnFailure on HTTP 4xx response",
-      "code": "const mockData = {\n  endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',\n  tenantKey: 'acme-eu',\n  hmacKeyId: 'dck_test_000',\n  hmacSecret: 'test-secret-aaa',\n  eventName: 'purchase',\n  transactionId: 'ORD-400',\n  value: '50',\n  currency: 'EUR',\n  conversionStatus: 'confirmed'\n};\nmock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G111' }));\nmock('getTimestampMillis', () => 1765789200000);\nmock('generateRandom', () => 123456789);\nmock('sendHttpRequest', () => ({ then: (resolve) => resolve({ statusCode: 401, body: '{\"ok\":false}' }) }));\nrunCode(mockData);\nassertApi('gtmOnFailure').wasCalled();\nassertApi('gtmOnSuccess').wasNotCalled();"
-    },
-    {
-      "name": "Calls gtmOnFailure on HTTP 5xx response",
-      "code": "const mockData = {\n  endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',\n  tenantKey: 'acme-eu',\n  hmacKeyId: 'dck_test_000',\n  hmacSecret: 'test-secret-aaa',\n  eventName: 'purchase',\n  transactionId: 'ORD-500',\n  value: '50',\n  currency: 'EUR',\n  conversionStatus: 'confirmed'\n};\nmock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G111' }));\nmock('getTimestampMillis', () => 1765789200000);\nmock('generateRandom', () => 123456789);\nmock('sendHttpRequest', () => ({ then: (resolve) => resolve({ statusCode: 503, body: '{\"ok\":false}' }) }));\nrunCode(mockData);\nassertApi('gtmOnFailure').wasCalled();\nassertApi('gtmOnSuccess').wasNotCalled();"
-    },
-    {
-      "name": "Skips HTTP dispatch cleanly when incoming analytics consent is explicitly denied",
-      "code": "const mockData = {\n  endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',\n  tenantKey: 'acme-eu',\n  hmacKeyId: 'dck_test_000',\n  hmacSecret: 'test-secret-aaa',\n  eventName: 'purchase',\n  transactionId: 'ORD-DENIED',\n  requireAnalyticsConsent: true\n};\nmock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G100' }));\nmock('getTimestampMillis', () => 1765789200000);\nrunCode(mockData);\nassertApi('sendHttpRequest').wasNotCalled();\nassertApi('gtmOnSuccess').wasCalled();"
-    }
-  ]
-}
-
+scenarios:
+- name: 'Sends signed ServerEvent with hashed SHA-256 PII, click IDs, and event_id deduplication'
+  code: |-
+    const mockData = {
+      endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
+      tenantKey: 'acme-eu',
+      hmacKeyId: 'dck_test_000',
+      hmacSecret: 'test-secret-aaa',
+      eventName: 'purchase',
+      eventId: 'dc_purchase_ORD-9001',
+      transactionId: 'ORD-9001',
+      value: '249.99',
+      currency: 'EUR',
+      conversionStatus: 'confirmed',
+      gclid: 'gclid_test_123',
+      fbclid: 'fbclid_test_456',
+      ttclid: 'ttclid_test_789',
+      li_fat_id: 'li_test_101',
+      msclkid: 'msclkid_test_202',
+      email: '  Buyer@Example.com ',
+      phone: '+370 600 12345',
+      requireAnalyticsConsent: true
+    };
+    mock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G111' }));
+    mock('getTimestampMillis', () => 1765789200000);
+    mock('generateRandom', () => 123456789);
+    mock('sendHttpRequest', (url, options, body) => {
+      assertThat(url).isEqualTo('https://app.definedchase.com/portal/api/v2/attribution/server-events');
+      assertThat(options.method).isEqualTo('POST');
+      assertThat(options.headers['X-DC-Key-Id']).isEqualTo('dck_test_000');
+      assertThat(options.headers['X-DC-Signature']).contains('v1=');
+      assertThat(body).doesNotContain('Buyer@Example.com');
+      assertThat(body).doesNotContain('buyer@example.com');
+      assertThat(body).doesNotContain('+370 600 12345');
+      assertThat(body).contains('"event_id":"dc_purchase_ORD-9001"');
+      assertThat(body).contains('"email_sha256":');
+      assertThat(body).contains('"phone_sha256":');
+      assertThat(body).contains('"user_id_hmac":');
+      return { then: (resolve) => resolve({ statusCode: 200, body: '{"ok":true}' }) };
+    });
+    runCode(mockData);
+    assertApi('gtmOnSuccess').wasCalled();
+- name: 'Calls gtmOnFailure on HTTP 4xx response'
+  code: |-
+    const mockData = {
+      endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
+      tenantKey: 'acme-eu',
+      hmacKeyId: 'dck_test_000',
+      hmacSecret: 'test-secret-aaa',
+      eventName: 'purchase',
+      transactionId: 'ORD-400',
+      value: '50',
+      currency: 'EUR',
+      conversionStatus: 'confirmed'
+    };
+    mock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G111' }));
+    mock('getTimestampMillis', () => 1765789200000);
+    mock('generateRandom', () => 123456789);
+    mock('sendHttpRequest', () => ({ then: (resolve) => resolve({ statusCode: 401, body: '{"ok":false}' }) }));
+    runCode(mockData);
+    assertApi('gtmOnFailure').wasCalled();
+    assertApi('gtmOnSuccess').wasNotCalled();
+- name: 'Calls gtmOnFailure on HTTP 5xx response'
+  code: |-
+    const mockData = {
+      endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
+      tenantKey: 'acme-eu',
+      hmacKeyId: 'dck_test_000',
+      hmacSecret: 'test-secret-aaa',
+      eventName: 'purchase',
+      transactionId: 'ORD-500',
+      value: '50',
+      currency: 'EUR',
+      conversionStatus: 'confirmed'
+    };
+    mock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G111' }));
+    mock('getTimestampMillis', () => 1765789200000);
+    mock('generateRandom', () => 123456789);
+    mock('sendHttpRequest', () => ({ then: (resolve) => resolve({ statusCode: 503, body: '{"ok":false}' }) }));
+    runCode(mockData);
+    assertApi('gtmOnFailure').wasCalled();
+    assertApi('gtmOnSuccess').wasNotCalled();
+- name: 'Skips HTTP dispatch cleanly when incoming analytics consent is explicitly denied'
+  code: |-
+    const mockData = {
+      endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
+      tenantKey: 'acme-eu',
+      hmacKeyId: 'dck_test_000',
+      hmacSecret: 'test-secret-aaa',
+      eventName: 'purchase',
+      transactionId: 'ORD-DENIED',
+      requireAnalyticsConsent: true
+    };
+    mock('getAllEventData', () => ({ event_name: 'purchase', gcs: 'G100' }));
+    mock('getTimestampMillis', () => 1765789200000);
+    runCode(mockData);
+    assertApi('sendHttpRequest').wasNotCalled();
+    assertApi('gtmOnSuccess').wasCalled();
 
 ___NOTES___
 
 Defined Chase Server-Side Attribution — sGTM Community Template (v1.0.0).
 Maintained by Defined Chase (https://app.definedchase.com).
+
