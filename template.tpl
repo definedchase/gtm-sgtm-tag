@@ -927,7 +927,7 @@ ___SERVER_PERMISSIONS___
 ___TESTS___
 
 scenarios:
-- name: 'Sends signed ServerEvent with hashed SHA-256 PII, click IDs, and event_id deduplication'
+- name: 'Sends signed ServerEvent with hashed SHA 256 PII click IDs and event id deduplication'
   code: |-
     const testData = {
       endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
