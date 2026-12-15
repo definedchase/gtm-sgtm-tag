@@ -4,5 +4,5 @@ versions:
   # Replace <COMMIT_SHA> with the full 40-character Git commit SHA after publishing
   # this folder to its dedicated public GitHub repository (e.g. definedchase/gtm-sgtm-tag)
   # before submitting to https://tagmanager.google.com/gallery/.
-  - sha: "1284a5fadc005ad1ea950c5506dbd7a0fd056505"
+  - sha: "0b0ed356ce283846bc20de0c18f349eb88084707"
     changeNotes: "Initial release of Defined Chase Server-Side Attribution sGTM tag template with HMAC-SHA256 request signing, pre-dispatch SHA-256 PII hashing, allowlisted click ID forwarding, and browser/server event_id deduplication."
