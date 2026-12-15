@@ -282,6 +282,7 @@ const getTimestampMillis = require('getTimestampMillis');
 const generateRandom = require('generateRandom');
 const logToConsole = require('logToConsole');
 const Math = require('Math');
+const encodeUriComponent = require('encodeUriComponent');
 
 const DEFAULT_ENDPOINT = 'https://app.definedchase.com/portal/api/v2/attribution/server-events';
 const ALLOWLISTED_CLICK_KEYS = [
@@ -324,14 +325,15 @@ function trimStr(val) {
   return makeString(val).trim();
 }
 
+const HEX_ALL = '0123456789abcdefABCDEF';
+const DIGITS = '0123456789';
+const SLUG_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-';
+const ASCII_PRINTABLE = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~';
+
 function isHex64(str) {
   if (str.length !== 64) return false;
   for (let i = 0; i < 64; i++) {
-    const c = str.charCodeAt(i);
-    const isDigit = c >= 48 && c <= 57;
-    const isLowerHex = c >= 97 && c <= 102;
-    const isUpperHex = c >= 65 && c <= 70;
-    if (!isDigit && !isLowerHex && !isUpperHex) return false;
+    if (HEX_ALL.indexOf(str.charAt(i)) === -1) return false;
   }
   return true;
 }
@@ -380,31 +382,27 @@ function epochMillisToIso(ms) {
   );
 }
 
+function hexNibble(ch) {
+  return HEX_CHARS.indexOf(ch.toLowerCase());
+}
+
 function stringToUtf8Bytes(str) {
+  const encoded = encodeUriComponent(str);
   const bytes = [];
-  for (let i = 0; i < str.length; i++) {
-    let codePoint = str.charCodeAt(i);
-    if (codePoint >= 0xd800 && codePoint <= 0xdbff && i + 1 < str.length) {
-      const next = str.charCodeAt(i + 1);
-      if (next >= 0xdc00 && next <= 0xdfff) {
-        codePoint = ((codePoint - 0xd800) << 10) + (next - 0xdc00) + 0x10000;
-        i = i + 1;
+  for (let i = 0; i < encoded.length; i++) {
+    const ch = encoded.charAt(i);
+    if (ch === '%' && i + 2 < encoded.length) {
+      const hi = hexNibble(encoded.charAt(i + 1));
+      const lo = hexNibble(encoded.charAt(i + 2));
+      if (hi >= 0 && lo >= 0) {
+        bytes.push((hi << 4) | lo);
+        i = i + 2;
+        continue;
       }
     }
-    if (codePoint < 0x80) {
-      bytes.push(codePoint);
-    } else if (codePoint < 0x800) {
-      bytes.push(0xc0 | (codePoint >> 6));
-      bytes.push(0x80 | (codePoint & 0x3f));
-    } else if (codePoint < 0x10000) {
-      bytes.push(0xe0 | (codePoint >> 12));
-      bytes.push(0x80 | ((codePoint >> 6) & 0x3f));
-      bytes.push(0x80 | (codePoint & 0x3f));
-    } else {
-      bytes.push(0xf0 | (codePoint >> 18));
-      bytes.push(0x80 | ((codePoint >> 12) & 0x3f));
-      bytes.push(0x80 | ((codePoint >> 6) & 0x3f));
-      bytes.push(0x80 | (codePoint & 0x3f));
+    const asciiIdx = ASCII_PRINTABLE.indexOf(ch);
+    if (asciiIdx >= 0) {
+      bytes.push(asciiIdx + 32);
     }
   }
   return bytes;
@@ -566,10 +564,9 @@ function normalizePhone(raw) {
   let out = '';
   for (let i = 0; i < str.length; i++) {
     const ch = str.charAt(i);
-    const code = str.charCodeAt(i);
     if (ch === '+' && out.length === 0) {
       out = out + '+';
-    } else if (code >= 48 && code <= 57) {
+    } else if (DIGITS.indexOf(ch) !== -1) {
       out = out + ch;
     }
   }
@@ -587,10 +584,9 @@ function slugToken(raw, maxLen) {
   if (!str) return '';
   let out = '';
   for (let i = 0; i < str.length && out.length < maxLen; i++) {
-    const c = str.charCodeAt(i);
-    const isAlnum = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
-    if (isAlnum || str.charAt(i) === '_' || str.charAt(i) === '-') {
-      out = out + str.charAt(i);
+    const ch = str.charAt(i);
+    if (SLUG_CHARS.indexOf(ch) !== -1) {
+      out = out + ch;
     } else if (out.length > 0 && out.charAt(out.length - 1) !== '_') {
       out = out + '_';
     }
