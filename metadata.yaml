@@ -1,5 +1,5 @@
 homepage: "https://definedchase.com"
 documentation: "https://app.definedchase.com/portal/v2/attribution/setup"
 versions:
-  - sha: "0190dbb770a466b612a72945b2c4c86143beff96"
+  - sha: "4e4b7e05bd276cef90ba1c799d8689704cb644b4"
     changeNotes: "Initial release of Defined Chase Server-Side Attribution sGTM tag template with HMAC-SHA256 request signing, pre-dispatch SHA-256 PII hashing, allowlisted click ID forwarding, and browser/server event_id deduplication."
