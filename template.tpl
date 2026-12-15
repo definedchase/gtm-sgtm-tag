@@ -68,7 +68,7 @@ ___TEMPLATE_PARAMETERS___
     "name": "hmacKeyId",
     "displayName": "HMAC Key ID (X-DC-Key-Id)",
     "simpleValueType": true,
-    "help": "Server credential Key ID from Portal -> Attribution Setup -> Server API Credentials (for example: dck_...).",
+    "help": "Server credential Key ID from Portal -\u003e Attribution Setup -\u003e Server API Credentials (for example: dck_...).",
     "valueValidators": [
       {
         "type": "NON_EMPTY"
@@ -80,7 +80,7 @@ ___TEMPLATE_PARAMETERS___
     "name": "hmacSecret",
     "displayName": "HMAC Signing Secret",
     "simpleValueType": true,
-    "help": "Tenant HMAC signing secret used to sign X-DC-Signature (v1=HMAC-SHA256). Store in a dedicated server-side variable.",
+    "help": "Tenant HMAC signing secret used to sign X-DC-Signature (v1\u003dHMAC-SHA256). Store in a dedicated server-side variable.",
     "valueValidators": [
       {
         "type": "NON_EMPTY"
@@ -90,7 +90,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "eventConfigGroup",
-    "displayName": "Event & Conversion Mapping",
+    "displayName": "Event \u0026 Conversion Mapping",
     "groupStyle": "ZIPPY_OPEN",
     "subParams": [
       {
@@ -112,7 +112,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "eventId",
         "displayName": "Deduplication Event ID (event_id)",
         "simpleValueType": true,
-        "help": "Falls back to incoming event_id, then deterministic dc_<event>_<transaction_id> to match Defined Chase Web Pixel."
+        "help": "Falls back to incoming event_id, then deterministic dc_\u003cevent\u003e_\u003ctransaction_id\u003e to match Defined Chase Web Pixel."
       },
       {
         "type": "TEXT",
@@ -141,11 +141,26 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Conversion Status",
         "macrosInSelect": false,
         "selectItems": [
-          { "value": "confirmed", "displayValue": "Confirmed" },
-          { "value": "completed", "displayValue": "Completed" },
-          { "value": "pending", "displayValue": "Pending" },
-          { "value": "qualified", "displayValue": "Qualified" },
-          { "value": "failed", "displayValue": "Failed" }
+          {
+            "value": "confirmed",
+            "displayValue": "Confirmed"
+          },
+          {
+            "value": "completed",
+            "displayValue": "Completed"
+          },
+          {
+            "value": "pending",
+            "displayValue": "Pending"
+          },
+          {
+            "value": "qualified",
+            "displayValue": "Qualified"
+          },
+          {
+            "value": "failed",
+            "displayValue": "Failed"
+          }
         ],
         "simpleValueType": true,
         "defaultValue": "confirmed"
@@ -222,7 +237,7 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "GROUP",
     "name": "continuityAndConsentGroup",
-    "displayName": "Attribution Continuity & Consent",
+    "displayName": "Attribution Continuity \u0026 Consent",
     "groupStyle": "ZIPPY_CLOSED",
     "subParams": [
       {
@@ -308,14 +323,14 @@ const ALLOWLISTED_CLICK_KEYS = [
 ];
 
 const SHA256_K = [
-  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221,
+  3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580,
+  3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986,
+  2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895,
+  666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037,
+  2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344,
+  430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779,
+  1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298
 ];
 
 const HEX_CHARS = '0123456789abcdef';
@@ -415,32 +430,32 @@ function rotr(x, n) {
 function sha256Bytes(inputBytes) {
   const msg = [];
   for (let i = 0; i < inputBytes.length; i++) {
-    msg.push(inputBytes[i] & 0xff);
+    msg.push(inputBytes[i] & 255);
   }
   const origLen = msg.length;
-  msg.push(0x80);
+  msg.push(128);
   while ((msg.length % 64) !== 56) {
     msg.push(0);
   }
-  const bitLenHi = Math.floor(origLen / 0x20000000) >>> 0;
+  const bitLenHi = Math.floor(origLen / 536870912) >>> 0;
   const bitLenLo = (origLen << 3) >>> 0;
-  msg.push((bitLenHi >>> 24) & 0xff);
-  msg.push((bitLenHi >>> 16) & 0xff);
-  msg.push((bitLenHi >>> 8) & 0xff);
-  msg.push(bitLenHi & 0xff);
-  msg.push((bitLenLo >>> 24) & 0xff);
-  msg.push((bitLenLo >>> 16) & 0xff);
-  msg.push((bitLenLo >>> 8) & 0xff);
-  msg.push(bitLenLo & 0xff);
+  msg.push((bitLenHi >>> 24) & 255);
+  msg.push((bitLenHi >>> 16) & 255);
+  msg.push((bitLenHi >>> 8) & 255);
+  msg.push(bitLenHi & 255);
+  msg.push((bitLenLo >>> 24) & 255);
+  msg.push((bitLenLo >>> 16) & 255);
+  msg.push((bitLenLo >>> 8) & 255);
+  msg.push(bitLenLo & 255);
 
-  let h0 = 0x6a09e667;
-  let h1 = 0xbb67ae85;
-  let h2 = 0x3c6ef372;
-  let h3 = 0xa54ff53a;
-  let h4 = 0x510e527f;
-  let h5 = 0x9b05688c;
-  let h6 = 0x1f83d9ab;
-  let h7 = 0x5be0cd19;
+  let h0 = 1779033703;
+  let h1 = 3144134277;
+  let h2 = 1013904242;
+  let h3 = 2773480762;
+  let h4 = 1359893119;
+  let h5 = 2600822924;
+  let h6 = 528734635;
+  let h7 = 1541459225;
 
   const w = [];
   for (let offset = 0; offset < msg.length; offset += 64) {
@@ -494,10 +509,10 @@ function sha256Bytes(inputBytes) {
   const words = [h0, h1, h2, h3, h4, h5, h6, h7];
   const out = [];
   for (let wi = 0; wi < 8; wi++) {
-    out.push((words[wi] >>> 24) & 0xff);
-    out.push((words[wi] >>> 16) & 0xff);
-    out.push((words[wi] >>> 8) & 0xff);
-    out.push(words[wi] & 0xff);
+    out.push((words[wi] >>> 24) & 255);
+    out.push((words[wi] >>> 16) & 255);
+    out.push((words[wi] >>> 8) & 255);
+    out.push(words[wi] & 255);
   }
   return out;
 }
@@ -505,8 +520,8 @@ function sha256Bytes(inputBytes) {
 function bytesToHex(bytes) {
   let hex = '';
   for (let i = 0; i < bytes.length; i++) {
-    const b = bytes[i] & 0xff;
-    hex = hex + HEX_CHARS.charAt((b >>> 4) & 0x0f) + HEX_CHARS.charAt(b & 0x0f);
+    const b = bytes[i] & 255;
+    hex = hex + HEX_CHARS.charAt((b >>> 4) & 15) + HEX_CHARS.charAt(b & 15);
   }
   return hex;
 }
@@ -523,7 +538,7 @@ function hmacSha256Hex(secretStr, messageStr) {
   }
   const innerInput = [];
   for (let i = 0; i < 64; i++) {
-    innerInput.push(paddedKey[i] ^ 0x36);
+    innerInput.push(paddedKey[i] ^ 54);
   }
   const msgBytes = stringToUtf8Bytes(messageStr);
   for (let i = 0; i < msgBytes.length; i++) {
@@ -533,7 +548,7 @@ function hmacSha256Hex(secretStr, messageStr) {
 
   const outerInput = [];
   for (let i = 0; i < 64; i++) {
-    outerInput.push(paddedKey[i] ^ 0x5c);
+    outerInput.push(paddedKey[i] ^ 92);
   }
   for (let i = 0; i < innerHash.length; i++) {
     outerInput.push(innerHash[i]);
@@ -619,7 +634,6 @@ function resolveConsentSnapshot(eventData, nowIso) {
     }
   } else {
     const gcs = trimStr(eventData.gcs || eventData['x-ga-gcs']);
-    // GA4 gcs format: G1<ad_storage:0|1><analytics_storage:0|1>
     if (gcs.length >= 4 && gcs.indexOf('G1') === 0) {
       adStorageAllowed = gcs.charAt(2) === '1';
       adUserDataAllowed = adStorageAllowed;
@@ -643,7 +657,6 @@ function resolveConsentSnapshot(eventData, nowIso) {
   };
 }
 
-// 1. Validate required configuration
 const endpointUrl = trimStr(data.endpointUrl) || DEFAULT_ENDPOINT;
 const tenantKey = trimStr(data.tenantKey);
 const hmacKeyId = trimStr(data.hmacKeyId);
@@ -665,14 +678,12 @@ const eventData = getAllEventData() || {};
 const nowMs = getTimestampMillis();
 const nowIso = epochMillisToIso(nowMs);
 
-// 2. Consent enforcement
 const consentSnapshot = resolveConsentSnapshot(eventData, nowIso);
 if (data.requireAnalyticsConsent !== false && consentSnapshot.measurement_allowed !== true) {
   data.gtmOnSuccess();
   return;
 }
 
-// 3. Resolve event identity & financial conversion fields
 const eventName = trimStr(data.eventName) || trimStr(eventData.event_name) || 'purchase';
 const conversionType = trimStr(data.conversionType) || eventName;
 const transactionId =
@@ -701,7 +712,6 @@ const safeValue = (numericValue === numericValue && numericValue >= 0) ? numeric
 const currency = (trimStr(data.currency) || trimStr(eventData.currency) || 'EUR').toUpperCase();
 const conversionStatus = trimStr(data.conversionStatus) || 'confirmed';
 
-// 4. Collect strictly allowlisted click IDs & UTM context
 const clickContext = {};
 const incomingClickCtx = (eventData.click_context && typeof eventData.click_context === 'object')
   ? eventData.click_context
@@ -718,7 +728,6 @@ for (let ci = 0; ci < ALLOWLISTED_CLICK_KEYS.length; ci++) {
   }
 }
 
-// 5. Hash optional user data via sha256Sync BEFORE dispatch — ZERO raw PII leaves sGTM
 const incomingUserData = (eventData.user_data && typeof eventData.user_data === 'object')
   ? eventData.user_data
   : {};
@@ -738,7 +747,6 @@ if (rawUserId) {
   userIdHmac = sha256Sync(tenantKey + ':phone:' + phoneSha256, { outputEncoding: 'hex' }).toLowerCase();
 }
 
-// 6. Map optional ecommerce items strictly to ServerEvent ConversionItem schema
 const items = [];
 if (eventData.items && eventData.items.length > 0) {
   for (let ii = 0; ii < eventData.items.length; ii++) {
@@ -777,7 +785,6 @@ const sessionId =
   trimStr(eventData.dc_sid) ||
   null;
 
-// 7. Build canonical ServerEvent payload matching app/api/v2/attribution/server-events/route.ts
 const payload = {
   tenant_id: tenantKey,
   event_id: eventId,
@@ -806,7 +813,6 @@ if (phoneSha256) {
 
 const rawBody = JSON.stringify(payload);
 
-// 8. Sign request with Defined Chase HMAC-SHA256 headers (X-DC-Key-Id, X-DC-Timestamp, X-DC-Nonce, X-DC-Signature)
 const timestampSec = makeString(Math.floor(nowMs / 1000));
 const canonicalPath = extractCanonicalPathname(endpointUrl);
 const bodyDigestHex = sha256Sync(rawBody, { outputEncoding: 'hex' }).toLowerCase();
@@ -918,12 +924,19 @@ ___SERVER_PERMISSIONS___
     "isRequired": true
   }
 ]
+    },
+    "clientAnnotations": {
+      "isEditedByUser": true
+    },
+    "isRequired": true
+  }
+]
 
 
 ___TESTS___
 
 scenarios:
-- name: 'Sends signed ServerEvent with hashed SHA 256 PII click IDs and event id deduplication'
+- name: Sends signed ServerEvent with hashed SHA 256 PII click IDs and event id deduplication
   code: |-
     const testData = {
       endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
@@ -967,7 +980,7 @@ scenarios:
     });
     runCode(testData);
     assertApi('gtmOnSuccess').wasCalled();
-- name: 'Calls gtmOnFailure on HTTP 4xx response'
+- name: Calls gtmOnFailure on HTTP 4xx response
   code: |-
     const testData = {
       endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
@@ -995,7 +1008,8 @@ scenarios:
     runCode(testData);
     assertApi('gtmOnFailure').wasCalled();
     assertApi('gtmOnSuccess').wasNotCalled();
-- name: 'Skips HTTP dispatch cleanly when incoming analytics consent is explicitly denied'
+- name: Skips HTTP dispatch cleanly when incoming analytics consent is explicitly
+    denied
   code: |-
     const testData = {
       endpointUrl: 'https://app.definedchase.com/portal/api/v2/attribution/server-events',
@@ -1017,4 +1031,5 @@ ___NOTES___
 
 Defined Chase Server-Side Attribution — sGTM Community Template (v1.0.0).
 Maintained by Defined Chase (https://app.definedchase.com).
+
 
